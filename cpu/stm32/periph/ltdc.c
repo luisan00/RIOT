@@ -54,50 +54,64 @@ typedef struct {
     uint32_t width;
 } ltdc_display_conf_t;
 
-/* allocate array of 16bit pixels for the framebuffer (TODO: use external SRAM via FMC) */
+#ifdef LTDC_FRAMEBUFFER_ADDR
+/* the board provides the framebuffer location, e.g. in FMC SDRAM when the
+ * internal RAM is too small for the display resolution */
+static uint16_t *const _ltdc_frame_buffer = (uint16_t *)LTDC_FRAMEBUFFER_ADDR;
+#else
+/* allocate array of 16bit pixels for the framebuffer */
 static uint16_t _ltdc_frame_buffer[LCD_SCREEN_WIDTH * LCD_SCREEN_HEIGHT];
+#endif
+
+static void _init_pin(ltdc_gpio_t gpio)
+{
+    /* pins that are not routed are GPIO_UNDEF, see ltdc_gpio_t */
+    if (!gpio_is_valid(gpio.pin)) {
+        return;
+    }
+    gpio_init(gpio.pin, GPIO_OUT);
+    gpio_init_af(gpio.pin, gpio.af);
+}
 
 static void _init_gpio(void)
 {
-    gpio_init(ltdc_config.clk_pin.pin, GPIO_OUT);
-    gpio_init_af(ltdc_config.clk_pin.pin, ltdc_config.clk_pin.af);
-    gpio_init(ltdc_config.de_pin.pin, GPIO_OUT);
-    gpio_init_af(ltdc_config.de_pin.pin, ltdc_config.de_pin.af);
-    gpio_init(ltdc_config.hsync_pin.pin, GPIO_OUT);
-    gpio_init_af(ltdc_config.hsync_pin.pin, ltdc_config.hsync_pin.af);
-    gpio_init(ltdc_config.vsync_pin.pin, GPIO_OUT);
-    gpio_init_af(ltdc_config.vsync_pin.pin, ltdc_config.vsync_pin.af);
+    _init_pin(ltdc_config.clk_pin);
+    _init_pin(ltdc_config.de_pin);
+    _init_pin(ltdc_config.hsync_pin);
+    _init_pin(ltdc_config.vsync_pin);
 
     for (uint8_t pin = 0; pin < 8; ++pin) {
-        if (!gpio_is_valid(ltdc_config.r_pin[pin].pin)) {
-            continue;
-        }
-        gpio_init(ltdc_config.r_pin[pin].pin, GPIO_OUT);
-        gpio_init_af(ltdc_config.r_pin[pin].pin, ltdc_config.r_pin[pin].af);
-        gpio_init(ltdc_config.g_pin[pin].pin, GPIO_OUT);
-        gpio_init_af(ltdc_config.g_pin[pin].pin, ltdc_config.g_pin[pin].af);
-        gpio_init(ltdc_config.b_pin[pin].pin, GPIO_OUT);
-        gpio_init_af(ltdc_config.b_pin[pin].pin, ltdc_config.b_pin[pin].af);
+        _init_pin(ltdc_config.r_pin[pin]);
+        _init_pin(ltdc_config.g_pin[pin]);
+        _init_pin(ltdc_config.b_pin[pin]);
     }
 }
 
-static void _configure_ltdc(void)
+static void _configure_ltdc(const ltdc_timing_t *timing)
 {
     uint32_t tmp;
 
     const ltdc_display_conf_t ltdc_display_config = {
-        .hsync = ltdc_config.hsync - 1,
-        .vsync = ltdc_config.vsync - 1,
-        .acc_hbp = ltdc_config.hsync + ltdc_config.hbp - 1,
-        .acc_vbp = ltdc_config.vsync + ltdc_config.vbp - 1,
-        .acc_active_h = LCD_SCREEN_HEIGHT + ltdc_config.vsync + ltdc_config.vbp - 1,
-        .acc_active_w = LCD_SCREEN_WIDTH + ltdc_config.hsync + ltdc_config.hbp - 1,
-        .height = LCD_SCREEN_HEIGHT + ltdc_config.vsync + ltdc_config.vbp + ltdc_config.vfp - 1,
-        .width = LCD_SCREEN_WIDTH + ltdc_config.hsync + ltdc_config.hbp + ltdc_config.hfp - 1,
+        .hsync = timing->hsync - 1,
+        .vsync = timing->vsync - 1,
+        .acc_hbp = timing->hsync + timing->hbp - 1,
+        .acc_vbp = timing->vsync + timing->vbp - 1,
+        .acc_active_h = LCD_SCREEN_HEIGHT + timing->vsync + timing->vbp - 1,
+        .acc_active_w = LCD_SCREEN_WIDTH + timing->hsync + timing->hbp - 1,
+        .height = LCD_SCREEN_HEIGHT + timing->vsync + timing->vbp +
+                  timing->vfp - 1,
+        .width = LCD_SCREEN_WIDTH + timing->hsync + timing->hbp +
+                 timing->hfp - 1,
     };
 
-    /* Configure the HS, VS, DE and PC polarity: all active low*/
+    /* HS, VS, DE and PC active low, unless the syncs are set active high */
     LTDC->GCR &= ~(LTDC_GCR_HSPOL | LTDC_GCR_VSPOL | LTDC_GCR_DEPOL | LTDC_GCR_PCPOL);
+    if (timing->hsync_pol_high) {
+        LTDC->GCR |= LTDC_GCR_HSPOL;
+    }
+    if (timing->vsync_pol_high) {
+        LTDC->GCR |= LTDC_GCR_VSPOL;
+    }
 
     /* Set Synchronization size */
     LTDC->SSCR &= ~(LTDC_SSCR_VSH | LTDC_SSCR_HSW);
@@ -170,15 +184,39 @@ static void _configure_ltdc_layer(void)
     LTDC_Layer1->CR |= (uint32_t)LTDC_LxCR_LEN;
 }
 
-void ltdc_init(void)
+void ltdc_init_timing(const ltdc_timing_t *timing)
 {
+    /* the LTDC takes the sync lengths minus one */
+    assert(timing && (timing->hsync > 0) && (timing->vsync > 0));
+
     DEBUG("[ltdc] init: initializing device\n");
 
     periph_clk_en(ltdc_config.bus, ltdc_config.rcc_mask);
 
+#ifdef LTDC_FRAMEBUFFER_ADDR
+    /* unlike the static array, the board's framebuffer is not zeroed at
+     * startup and keeps the last image over a reset */
+    ltdc_clear();
+#endif
+
     _init_gpio();
-    _configure_ltdc();
+    _configure_ltdc(timing);
     _configure_ltdc_layer();
+}
+
+void ltdc_init(void)
+{
+    /* the board's timings, with all signals active low */
+    const ltdc_timing_t timing = {
+        .hsync = ltdc_config.hsync,
+        .vsync = ltdc_config.vsync,
+        .hbp = ltdc_config.hbp,
+        .hfp = ltdc_config.hfp,
+        .vbp = ltdc_config.vbp,
+        .vfp = ltdc_config.vfp,
+    };
+
+    ltdc_init_timing(&timing);
 }
 
 void ltdc_clear(void)
