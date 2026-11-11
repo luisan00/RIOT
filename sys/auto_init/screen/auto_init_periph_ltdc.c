@@ -17,6 +17,7 @@
 #include <stddef.h>
 
 #include "log.h"
+#include "modules.h"
 
 #include "disp_dev.h"
 
@@ -30,7 +31,11 @@ extern const disp_dev_driver_t stm32_ltdc_disp_dev_driver;
 void auto_init_periph_ltdc(void)
 {
     LOG_DEBUG("[auto_init_screen] initializing LTDC periph\n");
-    ltdc_init();
+    /* when the LTDC feeds the DSI host, dsi_attach() sets it up with the
+     * timings of the panel */
+    if (!IS_USED(MODULE_PERIPH_DSI)) {
+        ltdc_init();
+    }
 
     _disp_dev_reg.dev = &_disp_dev;
     _disp_dev_reg.screen_id = 0;
