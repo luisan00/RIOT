@@ -35,6 +35,11 @@ ifneq (,$(filter periph_lpuart,$(FEATURES_USED)))
   FEATURES_REQUIRED += periph_uart
 endif
 
+# the DSI host streams the frames of the LTDC
+ifneq (,$(filter periph_dsi,$(FEATURES_USED)))
+  FEATURES_REQUIRED += periph_ltdc
+endif
+
 ifneq (,$(filter periph_uart_nonblocking,$(USEMODULE)))
   USEMODULE += tsrb
 endif
