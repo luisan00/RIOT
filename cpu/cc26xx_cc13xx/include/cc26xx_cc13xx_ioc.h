@@ -107,7 +107,7 @@ typedef struct {
 #define IOCFG_IOCURR_2MA                0x00000000  /**< 2mA drive strength */
 #define IOCFG_IOCURR_4MA                0x00000400  /**< 4mA drive strength */
 #define IOCFG_IOCURR_8MA                0x00000800  /**< 4 or 8mA drive strength */
-#define IOCFG_IOCURR_16MA               0x00000C00  /**< Up to 16mA drive strength */
+#define IOCFG_IOCURR_m                  0x00000C00  /**< IO current mode mask */
 
 #define IOCFG_SLEW_RED                  0x00001000  /**< reduced slew rate */
 
