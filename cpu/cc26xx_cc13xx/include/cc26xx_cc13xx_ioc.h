@@ -28,7 +28,7 @@ extern "C" {
 /** @} */
 
 /**
- * @brief obtain IOCFG-register for a DIO
+ * @brief IOC registers
  */
 typedef struct {
     reg32_t CFG[32]; /**< Config */
@@ -67,7 +67,7 @@ typedef struct {
 #define IOCFG_PORTID_UART1_TX           0x00000014  /**< UART1 transmit */
 #define IOCFG_PORTID_UART1_CTS          0x00000015  /**< UART1 clear to send */
 #define IOCFG_PORTID_UART1_RTS          0x00000016  /**< UART1 request to send */
-#endif // CPU_VARIANT_X2
+#endif /* CPU_VARIANT_X2 */
 
 #define IOCFG_PORTID_PORT_EVT0          0x00000017  /**< PORT EVENT 0 */
 #define IOCFG_PORTID_PORT_EVT1          0x00000018  /**< PORT EVENT 1 */
@@ -88,18 +88,18 @@ typedef struct {
 #define IOCFG_PORTID_I2S_BCLK           0x00000028  /**< I2S bit clock */
 #define IOCFG_PORTID_I2S_MCLK           0x00000029  /**< I2S master clock 2 */
 #define IOCFG_PORTID_RFC_TRC            0x0000002E  /**< RF core trace */
-#define IOCFG_PORTID_RFC_GPO0           0x0000002F  /**< RC core data out 0 */
-#define IOCFG_PORTID_RFC_GPO1           0x00000030  /**< RC core data out 1 */
-#define IOCFG_PORTID_RFC_GPO2           0x00000031  /**< RC core data out 2 */
-#define IOCFG_PORTID_RFC_GPO3           0x00000032  /**< RC core data out 3 */
-#define IOCFG_PORTID_RFC_GPI0           0x00000033  /**< RC core data in 0 */
-#define IOCFG_PORTID_RFC_GPI1           0x00000034  /**< RC core data in 1 */
+#define IOCFG_PORTID_RFC_GPO0           0x0000002F  /**< RF core data out 0 */
+#define IOCFG_PORTID_RFC_GPO1           0x00000030  /**< RF core data out 1 */
+#define IOCFG_PORTID_RFC_GPO2           0x00000031  /**< RF core data out 2 */
+#define IOCFG_PORTID_RFC_GPO3           0x00000032  /**< RF core data out 3 */
+#define IOCFG_PORTID_RFC_GPI0           0x00000033  /**< RF core data in 0 */
+#define IOCFG_PORTID_RFC_GPI1           0x00000034  /**< RF core data in 1 */
 #define IOCFG_PORTID_RFC_SMI_DL_OUT     0x00000035  /**< RF core SMI data link out */
 #define IOCFG_PORTID_RFC_SMI_DL_IN      0x00000036  /**< RF core SMI data link in */
 #define IOCFG_PORTID_RFC_SMI_CMD_OUT    0x00000037  /**< RF core SMI command link out */
 #define IOCFG_PORTID_RFC_SMI_CMD_IN     0x00000038  /**< RF core SMI command link in */
 
-#define IOCFG_IOSTR_AUTO                0x00000000  /**< automatic drive strength (2/4/8 mA @ VVDS) */
+#define IOCFG_IOSTR_AUTO                0x00000000  /**< auto drive strength (2/4/8 mA @ VDDS) */
 #define IOCFG_IOSTR_MAX                 0x00000300  /**< maximum drive strength (2/4/8 mA @ 1.8V) */
 #define IOCFG_IOSTR_MED                 0x00000200  /**< medium drive strength (2/4/8 mA @ 2.5V) */
 #define IOCFG_IOSTR_MIN                 0x00000100  /**< minimum drive strength (2/4/8 mA @ 3.3V) */
@@ -126,13 +126,13 @@ typedef struct {
 #define IOCFG_IOMODE_OPEN_SRC           0x06000000  /**< open source */
 
 /* both enable waking up when port_id is AON or AUX */
-#define IOCFG_WUCFG_LOW                 0x10000000
-#define IOCFG_WUCFG_HIGH                0x18000000
+#define IOCFG_WUCFG_LOW                 0x10000000  /**< wake up from shutdown on low */
+#define IOCFG_WUCFG_HIGH                0x18000000  /**< wake up from shutdown on high */
 
 /* ignored if port_id is AUX */
-#define IOCFG_INPUT_ENABLE              0x20000000
+#define IOCFG_INPUT_ENABLE              0x20000000  /**< enable input */
 
-#define IOCFG_HYST_ENABLE               0x40000000
+#define IOCFG_HYST_ENABLE               0x40000000  /**< enable input hysteresis */
 /** @} */
 
 /**
@@ -153,8 +153,8 @@ typedef struct {
  * @brief   AON_IOC register values
  * @{
  */
-#define AON_IOC_IOCLATCH_EN   0x00000001
-#define AON_IOC_CLK32KCTL_OEN 0x00000001
+#define AON_IOC_IOCLATCH_EN   0x00000001 /**< IO latches transparent */
+#define AON_IOC_CLK32KCTL_OEN 0x00000001 /**< SCLK_LF output disable */
 /** @} */
 
 /**
