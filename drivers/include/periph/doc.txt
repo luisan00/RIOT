@@ -50,6 +50,7 @@
  * | `periph_can`       | user / driver     | Partial (no concurrent use of the same CAN device allowed)                    |
  * | `periph_cpuid`     | not needed        | Full Thread Safety                                                            |
  * | `periph_dac`       | user / driver     | Partial (no concurrent use of the same DAC line allowed)                      |
+ * | `periph_dsi`       | user / driver     | Full Thread Safety                                                            |
  * | `periph_eeprom`    | not needed        | None (no concurrency whatsoever)                                              |
  * | `periph_flashpage` | not needed        | None (no concurrency whatsoever)                                              |
  * | `periph_gpio`      | not needed        | Limited (reads are fine, concurrent writes to pins on distinct ports work; no reconfiguration of an active interrupt pin) |
