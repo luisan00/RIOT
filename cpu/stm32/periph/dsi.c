@@ -459,43 +459,44 @@ static int _read(uint8_t channel, uint8_t cmd, uint8_t *dest, size_t len)
     return (received == len) ? 0 : -ETIMEDOUT;
 }
 
-int dsi_transfer(dsi_t host, uint8_t channel, const dsi_msg_t *msg)
+int dsi_transfer(dsi_t host, uint8_t channel, const dsi_packet_t *packet)
 {
-    assert((host < DSI_NUMOF) && (channel <= DSI_VCID_MAX) && msg);
-    assert(msg->tx || (msg->tx_len == 0));
-    assert(msg->rx || (msg->rx_len == 0));
+    assert((host < DSI_NUMOF) && (channel <= DSI_VCID_MAX) && packet);
+    assert(packet->tx || (packet->tx_len == 0));
+    assert(packet->rx || (packet->rx_len == 0));
     (void)host;
 
-    const uint8_t *tx = msg->tx;
-    const bool no_answer = (msg->rx_len == 0);
+    const uint8_t *tx = packet->tx;
+    const bool no_answer = (packet->rx_len == 0);
 
-    switch (msg->type) {
+    switch (packet->type) {
     case DSI_DT_DCS_SHORT_WRITE:
-        if ((msg->tx_len != 0) || !no_answer) {
+        if ((packet->tx_len != 0) || !no_answer) {
             return -EINVAL;
         }
-        return _write_short(channel, msg->type, msg->cmd, 0);
+        return _write_short(channel, packet->type, packet->cmd, 0);
     case DSI_DT_DCS_SHORT_WRITE_PARAM:
-        if ((msg->tx_len != 1) || !no_answer) {
+        if ((packet->tx_len != 1) || !no_answer) {
             return -EINVAL;
         }
-        return _write_short(channel, msg->type, msg->cmd, tx[0]);
+        return _write_short(channel, packet->type, packet->cmd, tx[0]);
     case DSI_DT_SET_MAX_RETURN_PACKET_SIZE:
         /* the size, 16 bits, LSB first */
-        if ((msg->tx_len != sizeof(uint16_t)) || !no_answer) {
+        if ((packet->tx_len != sizeof(uint16_t)) || !no_answer) {
             return -EINVAL;
         }
-        return _write_short(channel, msg->type, tx[0], tx[1]);
+        return _write_short(channel, packet->type, tx[0], tx[1]);
     case DSI_DT_DCS_LONG_WRITE:
         if (!no_answer) {
             return -EINVAL;
         }
-        return _write_long(channel, msg->type, msg->cmd, tx, msg->tx_len);
+        return _write_long(channel, packet->type, packet->cmd, tx,
+                           packet->tx_len);
     case DSI_DT_DCS_READ:
-        if ((msg->tx_len != 0) || no_answer) {
+        if ((packet->tx_len != 0) || no_answer) {
             return -EINVAL;
         }
-        return _read(channel, msg->cmd, msg->rx, msg->rx_len);
+        return _read(channel, packet->cmd, packet->rx, packet->rx_len);
     default:
         return -ENOTSUP;
     }
