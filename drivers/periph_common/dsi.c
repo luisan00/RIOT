@@ -43,7 +43,7 @@ void dsi_release(dsi_t host)
 int dsi_dcs_write(dsi_t host, uint8_t channel, uint8_t cmd,
                   const void *params, size_t len)
 {
-    dsi_msg_t msg = {
+    dsi_packet_t packet = {
         .cmd = cmd,
         .tx = params,
         .tx_len = len,
@@ -52,17 +52,17 @@ int dsi_dcs_write(dsi_t host, uint8_t channel, uint8_t cmd,
     /* a short packet carries the command and at most one parameter */
     switch (len) {
     case 0:
-        msg.type = DSI_DT_DCS_SHORT_WRITE;
+        packet.type = DSI_DT_DCS_SHORT_WRITE;
         break;
     case 1:
-        msg.type = DSI_DT_DCS_SHORT_WRITE_PARAM;
+        packet.type = DSI_DT_DCS_SHORT_WRITE_PARAM;
         break;
     default:
-        msg.type = DSI_DT_DCS_LONG_WRITE;
+        packet.type = DSI_DT_DCS_LONG_WRITE;
         break;
     }
 
-    return dsi_transfer(host, channel, &msg);
+    return dsi_transfer(host, channel, &packet);
 }
 
 int dsi_dcs_read(dsi_t host, uint8_t channel, uint8_t cmd,
@@ -75,7 +75,7 @@ int dsi_dcs_read(dsi_t host, uint8_t channel, uint8_t cmd,
      * return packet size */
     if (len > 1) {
         const le_uint16_t size = byteorder_htols((uint16_t)len);
-        const dsi_msg_t max_size = {
+        const dsi_packet_t max_size = {
             .type = DSI_DT_SET_MAX_RETURN_PACKET_SIZE,
             .tx = &size,
             .tx_len = sizeof(size),
@@ -87,12 +87,12 @@ int dsi_dcs_read(dsi_t host, uint8_t channel, uint8_t cmd,
         }
     }
 
-    const dsi_msg_t msg = {
+    const dsi_packet_t packet = {
         .type = DSI_DT_DCS_READ,
         .cmd = cmd,
         .rx = data,
         .rx_len = len,
     };
 
-    return dsi_transfer(host, channel, &msg);
+    return dsi_transfer(host, channel, &packet);
 }

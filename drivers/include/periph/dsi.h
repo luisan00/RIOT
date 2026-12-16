@@ -161,7 +161,7 @@ typedef struct {
     size_t tx_len;              /**< number of parameters */
     void *rx;                   /**< buffer for the answer of a read */
     size_t rx_len;              /**< number of bytes to read */
-} dsi_msg_t;
+} dsi_packet_t;
 
 /**
  * @brief   Initialize the given DSI host
@@ -253,7 +253,7 @@ int dsi_detach(dsi_t host, uint8_t channel);
  *
  * @param[in] host      DSI host
  * @param[in] channel   virtual channel of the device [0..3]
- * @param[in] msg       packet to send, and the buffer for a read
+ * @param[in] packet    packet to send, and the buffer for a read
  *
  * @retval  0           on success
  * @retval  -ENOTSUP    the host does not support the data type
@@ -262,7 +262,7 @@ int dsi_detach(dsi_t host, uint8_t channel);
  *                      in time
  * @retval  -EIO        the answer was incomplete or corrupted
  */
-int dsi_transfer(dsi_t host, uint8_t channel, const dsi_msg_t *msg);
+int dsi_transfer(dsi_t host, uint8_t channel, const dsi_packet_t *packet);
 
 /**
  * @brief   Send a DCS command
