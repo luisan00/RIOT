@@ -162,7 +162,9 @@ static void _erase_page(void *page_addr)
 #ifdef FLASH_ACR_DCEN /* Flush the data cache after page erase */
     if (FLASH->ACR & FLASH_ACR_DCEN) {
         FLASH->ACR &= ~FLASH_ACR_DCEN;
+        /* the cache stays in reset as long as the reset bit is set */
         FLASH->ACR |= FLASH_ACR_DCRST;
+        FLASH->ACR &= ~FLASH_ACR_DCRST;
         FLASH->ACR |= FLASH_ACR_DCEN;
     }
 #endif
@@ -170,6 +172,7 @@ static void _erase_page(void *page_addr)
     if (FLASH->ACR & FLASH_ACR_ICEN) {
         FLASH->ACR &= ~FLASH_ACR_ICEN;
         FLASH->ACR |= FLASH_ACR_ICRST;
+        FLASH->ACR &= ~FLASH_ACR_ICRST;
         FLASH->ACR |= FLASH_ACR_ICEN;
     }
 #endif
@@ -301,8 +304,10 @@ void flashpage_write(void *target_addr, const void *data, size_t len)
     _lock();
 
 #ifdef FLASH_ACR_DCEN
-    /* Enable the data cache if it was enabled before. Always reset it */
+    /* Enable the data cache if it was enabled before. Always reset it, the
+     * cache stays in reset as long as the reset bit is set */
     FLASH->ACR |= FLASH_ACR_DCRST;
+    FLASH->ACR &= ~FLASH_ACR_DCRST;
     if (data_cache) {
         FLASH->ACR |= FLASH_ACR_DCEN;
     }
@@ -310,6 +315,7 @@ void flashpage_write(void *target_addr, const void *data, size_t len)
 #ifdef FLASH_ACR_ICEN
     /* Enable the instruction cache if it was enabled before. Always reset it */
     FLASH->ACR |= FLASH_ACR_ICRST;
+    FLASH->ACR &= ~FLASH_ACR_ICRST;
     if (instruction_cache) {
         FLASH->ACR |= FLASH_ACR_ICEN;
     }
