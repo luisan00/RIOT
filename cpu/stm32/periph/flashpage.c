@@ -328,6 +328,11 @@ void flashpage_write(void *target_addr, const void *data, size_t len)
     defined(CPU_FAM_STM32F7)
 size_t flashpage_size(unsigned page)
 {
+    /* the second bank has the same layout as the first one */
+    if (FLASHPAGE_DUAL_BANK && (page >= FLASHPAGE_NUMOF / 2)) {
+        page -= FLASHPAGE_NUMOF / 2;
+    }
+
     if (page < 4) {
         return FLASHPAGE_MIN_SECTOR_SIZE;
     }
@@ -341,14 +346,25 @@ size_t flashpage_size(unsigned page)
 
 unsigned flashpage_page(const void *addr)
 {
+    uintptr_t bank_start = CPU_FLASH_BASE;
+    unsigned bank_first_page = 0;
+
+    /* the second bank starts in the middle of the flash and has the same
+     * layout as the first one */
+    if (FLASHPAGE_DUAL_BANK &&
+        ((uintptr_t)addr >= CPU_FLASH_BASE + (STM32_FLASHSIZE / 2))) {
+        bank_start += STM32_FLASHSIZE / 2;
+        bank_first_page = FLASHPAGE_NUMOF / 2;
+    }
+
     /* Calculates the flashpage number based on the address for the
      * non-homogeneous flashpage stm32 series.
      * These all follow the same pattern of 4 sectors of base size, 1 sector of
      * 4 times the base size and the rest of the pages are 8 times the base
      * size. Here we calculate the page number as if all pages are of base size
      * and then compensate for the larger sectors */
-    unsigned page = (((intptr_t)addr - CPU_FLASH_BASE) /
-                        FLASHPAGE_MIN_SECTOR_SIZE);
+    unsigned page = (((intptr_t)addr - bank_start) /
+                     FLASHPAGE_MIN_SECTOR_SIZE);
 
     /* check if beyond the 4 base sectors + the 4 * base size sector */
     if (page > 7) {
@@ -361,6 +377,6 @@ unsigned flashpage_page(const void *addr)
         page = 4;
     }
 
-    return page;
+    return bank_first_page + page;
 }
 #endif
