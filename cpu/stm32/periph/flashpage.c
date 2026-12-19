@@ -92,6 +92,16 @@ static void _unlock_flash(void)
 #endif
 }
 
+static void _set_psize(void)
+{
+#ifdef FLASH_CR_PSIZE_1
+    /* word size (x32) parallelism, set before every erase and write as the
+     * reference manuals ask, the erase time depends on it; it needs a supply
+     * of 2.7 V to 3.6 V, as the flash wait states set in stmclk do */
+    CNTRL_REG = (CNTRL_REG & ~FLASH_CR_PSIZE) | FLASH_CR_PSIZE_1;
+#endif
+}
+
 static void _erase_page(void *page_addr)
 {
 #if defined(CPU_FAM_STM32F0) || defined(CPU_FAM_STM32F1) || \
@@ -103,6 +113,8 @@ static void _erase_page(void *page_addr)
 
     /* unlock the flash module */
     _unlock_flash();
+
+    _set_psize();
 
     /* make sure no flash operation is ongoing */
     _wait_for_pending_operations();
@@ -257,9 +269,7 @@ void flashpage_write(void *target_addr, const void *data, size_t len)
     /* unlock the flash module */
     _unlock_flash();
 
-#ifdef FLASH_CR_PSIZE_1
-    CNTRL_REG |= FLASH_CR_PSIZE_1; /* Word size parallelism */
-#endif
+    _set_psize();
 
     /* make sure no flash operation is ongoing */
     _wait_for_pending_operations();
