@@ -75,6 +75,18 @@ Also provides some system signals and power.
 - 3 Digital microphones
 - 1 LCD Color 4 inches
 
+## Display
+
+The 4-inch 800x480 LCD runs on the DSI host in video mode, with the LTDC
+framebuffer in the top MiB of the SDRAM. Its panel controller depends on
+the revision of the MB1189 main board: up to B03 it is an OTM8009A, the
+default of this board; from B08 on it is the NT35510 of the
+STM32F769I-DISCO, which needs `USEMODULE=nt35510` at build time and has
+not been tested on this board yet. The application `tests/periph/dsi`
+tells them apart: the command `read 0 0 0xda 1` answers `0x40` on an
+OTM8009A, and `read 0 0 0xdb 1` answers `0x80` on an NT35510. The touch
+controller is not supported yet.
+
 ## Flashing the Board
 
 A detailed description about the flashing process can be found on the

@@ -28,6 +28,20 @@
 #define CONFIG_CLOCK_HSE MHZ(8)
 #endif
 
+/*
+ * The PLLSAI generates the 48 MHz clock (P output), which USB takes from it
+ * at the 180 MHz core clock, and the LTDC pixel clock for the DSI display:
+ * HSE / PLL_M (2 MHz by default) x 192 = 384 MHz, divided by 8 on P =
+ * 48 MHz, and by 4 on R and by the DIVR of 4 that stmclk sets = 24 MHz.
+ * These are the defaults of stmclk, set here for the DSI configuration.
+ */
+#ifndef CONFIG_CLOCK_PLLSAI_N
+#  define CONFIG_CLOCK_PLLSAI_N        (192)   /**< PLLSAI multiplier */
+#endif
+#ifndef CONFIG_CLOCK_PLLSAI_R
+#  define CONFIG_CLOCK_PLLSAI_R        (4)     /**< PLLSAI R divider */
+#endif
+
 #include "periph_cpu.h"
 #include "clk_conf.h"
 #include "cfg_rtt_default.h"
@@ -380,6 +394,85 @@ static const fmc_bank_conf_t fmc_bank_config[] = {
  * @brief   Number of configured FMC banks
  */
 #define FMC_BANK_NUMOF  ARRAY_SIZE(fmc_bank_config)
+/** @} */
+
+/**
+ * @name    LTDC configuration
+ *
+ * The LTDC feeds the DSI host internally, so no pins are routed. The DSI
+ * host sets it up with the timings of the panel, which come from the panel
+ * driver.
+ * @{
+ */
+/** LTDC static configuration struct */
+static const ltdc_conf_t ltdc_config = {
+    .bus = APB2,
+    .rcc_mask = RCC_APB2ENR_LTDCEN,
+    .clk_pin = { .pin = GPIO_UNDEF },
+    .de_pin = { .pin = GPIO_UNDEF },
+    .hsync_pin = { .pin = GPIO_UNDEF },
+    .vsync_pin = { .pin = GPIO_UNDEF },
+    .r_pin = {
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+    },
+    .g_pin = {
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+    },
+    .b_pin = {
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+        { .pin = GPIO_UNDEF },
+    },
+};
+/** @} */
+
+/**
+ * @name    DSI host configuration
+ *
+ * The DSI PLL runs at 496 MHz from the 8 MHz HSE (8 / 1 x 62), which gives
+ * a 62 MHz lane byte clock on the two data lanes. ST's BSP uses
+ * 8 / 2 x 125, which puts the PLL input at 4 MHz, below the 8-50 MHz of
+ * RM0386.
+ * @{
+ */
+/** DSI host static configuration struct */
+static const dsi_conf_t dsi_config[] = {
+    {
+        .rcc_mask = RCC_APB2ENR_DSIEN,
+        .pll_ndiv = 62,
+        .pll_idf = 1,
+        .pll_odf = 0,
+        .lanes = 2,
+        /* reads with the video on, the value of the STM32F769I-DISCO,
+         * which has the same display panels */
+        .max_read_time_us = 40,
+        /* PLLSAI R output divided by the DIVR of 4 that stmclk sets */
+        .pixel_clk_khz = CLOCK_PLL_SRC / CONFIG_CLOCK_PLL_M *
+                         CONFIG_CLOCK_PLLSAI_N / CONFIG_CLOCK_PLLSAI_R / 4 /
+                         KHZ(1),
+    },
+};
+
+#define DSI_NUMOF           ARRAY_SIZE(dsi_config)  /**< Number of DSI hosts */
 /** @} */
 
 #ifdef __cplusplus

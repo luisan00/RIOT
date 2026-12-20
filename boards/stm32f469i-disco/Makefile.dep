@@ -2,6 +2,20 @@ ifneq (,$(filter saul_default,$(USEMODULE)))
   USEMODULE += saul_gpio
 endif
 
+ifneq (,$(filter disp_dev,$(USEMODULE)))
+  # the panel of the board revisions up to B03, the later ones carry an
+  # NT35510 instead (USEMODULE=nt35510)
+  ifeq (,$(filter nt35510,$(USEMODULE)))
+    USEMODULE += otm8009a
+  endif
+endif
+
+# the LTDC framebuffer lives in the FMC SDRAM
+ifneq (,$(filter periph_ltdc,$(USEMODULE)))
+  FEATURES_REQUIRED += periph_fmc
+  FEATURES_REQUIRED += periph_fmc_sdram
+endif
+
 ifneq (,$(filter periph_fmc,$(USEMODULE)))
   FEATURES_REQUIRED += periph_fmc_32bit
 endif

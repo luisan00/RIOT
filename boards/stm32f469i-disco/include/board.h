@@ -55,6 +55,33 @@ extern "C"
 #define BTN0_MODE GPIO_IN
 /** @} */
 
+/**
+ * @name DSI display panel
+ *
+ * The reset line is shared between the panel and the touch controller. The
+ * LTDC framebuffer lives in the top MiB of the FMC SDRAM, which the board
+ * keeps out of the SDRAM heap (see FMC_RAM_LEN in Makefile.include)
+ * @{
+ */
+#define LCD_RST_PIN         GPIO_PIN(PORT_H, 7)  /**< Panel and touch reset (active low) */
+
+#define LCD_SCREEN_WIDTH        (800)            /**< Display width */
+#define LCD_SCREEN_HEIGHT       (480)            /**< Display height */
+#define LTDC_FRAMEBUFFER_ADDR   (0xc0f00000)     /**< Framebuffer in SDRAM */
+
+#define NT35510_PARAM_RST_PIN   LCD_RST_PIN      /**< NT35510 reset pin */
+#define OTM8009A_PARAM_RST_PIN  LCD_RST_PIN      /**< OTM8009A reset pin */
+/** @} */
+
+/**
+ * @brief   LVGL memory pool size
+ *
+ * LVGL's default 5 KiB pool is too small for the 800x480 display.
+ */
+#ifndef LV_MEM_SIZE
+#  define LV_MEM_SIZE           (8U * 1024U)
+#endif
+
 #ifdef __cplusplus
 }
 #endif
