@@ -93,9 +93,13 @@ The Arduino pins D0-D15 and A0-A5 are mapped in `arduino_iomap.h`.
 
 The USB OTG HS port works with TinyUSB; the USBUS stack does not work on it yet.
 
-The display is supported on the MB1166-A09 display daughterboard, whose
-panel has an NT35510 controller. Older MB1166 revisions use an OTM8009A
-controller, which is not supported yet.
+The panel of the MB1166-A09 display daughterboard has an NT35510
+controller, the default of this board. Older MB1166 revisions use an
+OTM8009A controller instead, which needs `USEMODULE=otm8009a` at build
+time. The application `tests/periph/dsi` tells them apart: the command
+`read 0 0 0xdb 1` answers `0x80` on an NT35510, and `read 0 0 0xda 1`
+answers `0x40` on an OTM8009A. The OTM8009A driver was tested on the
+STM32F469I-DISCO.
 
 ## Flashing the Board
 

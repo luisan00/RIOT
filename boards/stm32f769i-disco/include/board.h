@@ -59,8 +59,8 @@ extern "C" {
  * framebuffer lives in the top MiB of the FMC SDRAM, which the board
  * keeps out of the SDRAM heap (see FMC_RAM_LEN in Makefile.include)
  *
- * @note The backlight follows nt35510_set_brightness(); the LCD_BL_CTRL
- *       line (PI14) floats on the MB1166-A09 and is not used
+ * @note The backlight follows the brightness of the panel driver; the
+ *       LCD_BL_CTRL line (PI14) floats on the MB1166-A09 and is not used
  * @{
  */
 #define LCD_RST_PIN         GPIO_PIN(PORT_J, 15)    /**< Panel and touch reset (active low) */
@@ -70,6 +70,7 @@ extern "C" {
 #define LTDC_FRAMEBUFFER_ADDR   (0xc0f00000)     /**< Framebuffer in SDRAM */
 
 #define NT35510_PARAM_RST_PIN   LCD_RST_PIN      /**< NT35510 reset pin */
+#define OTM8009A_PARAM_RST_PIN  LCD_RST_PIN      /**< OTM8009A reset pin */
 /** @} */
 
 /**

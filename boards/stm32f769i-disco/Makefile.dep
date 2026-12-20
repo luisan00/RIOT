@@ -7,7 +7,11 @@ ifneq (,$(filter netdev_default,$(USEMODULE)))
 endif
 
 ifneq (,$(filter disp_dev,$(USEMODULE)))
-  USEMODULE += nt35510
+  # the panel of the MB1166-A09 display board, older revisions carry an
+  # OTM8009A instead (USEMODULE=otm8009a)
+  ifeq (,$(filter otm8009a,$(USEMODULE)))
+    USEMODULE += nt35510
+  endif
 endif
 
 # the LTDC framebuffer lives in the FMC SDRAM
