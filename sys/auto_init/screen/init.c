@@ -30,6 +30,10 @@ void auto_init_screen(void)
             extern void auto_init_nt35510(void);
             auto_init_nt35510();
         }
+        if (IS_USED(MODULE_OTM8009A)) {
+            extern void auto_init_otm8009a(void);
+            auto_init_otm8009a();
+        }
         if (IS_USED(MODULE_PERIPH_LTDC)) {
             extern void auto_init_periph_ltdc(void);
             auto_init_periph_ltdc();

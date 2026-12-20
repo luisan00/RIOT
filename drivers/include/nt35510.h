@@ -31,8 +31,9 @@
  *
  * @note The initialization sequence holds the power settings of that panel,
  *       so other NT35510-based panels may need different values. Older
- *       MB1166 revisions carry an OTM8009A controller instead, which
- *       nt35510_init() rejects with -ENODEV after reading the panel ID.
+ *       MB1166 revisions carry an OTM8009A controller instead
+ *       (@ref drivers_otm8009a), which nt35510_init() rejects with -ENODEV
+ *       after reading the panel ID.
  *
  * @{
  *
