@@ -3,8 +3,8 @@
 This is a manual test application for the DSI host peripheral driver. Its
 shell initializes a host and sends DCS reads and writes to the device on a
 virtual channel. If the board defines `LCD_RST_PIN`, the reset of its
-display panel, the application releases it at startup, as the panel answers
-only out of reset.
+display panel, the application pulses it at startup, as the panel answers
+only after a reset pulse.
 
 ## Usage
 

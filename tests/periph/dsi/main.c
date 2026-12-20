@@ -23,6 +23,12 @@
 #include "periph/dsi.h"
 #include "periph/gpio.h"
 #include "shell.h"
+#include "ztimer.h"
+
+/* reset pulse of the display panel and the wait before its first command,
+ * the values of the nt35510 driver */
+#define RESET_PULSE_MS      (20U)
+#define RESET_WAIT_MS       (200U)
 
 /* longest read and most parameters of a write */
 #define BUF_SIZE            (16U)
@@ -170,9 +176,12 @@ int main(void)
          "Initialize a host, then send DCS reads and writes, see 'help'");
 
 #ifdef LCD_RST_PIN
-    /* the display panel of the board answers only out of reset */
+    /* the display panel of the board answers only after a reset pulse */
     gpio_init(LCD_RST_PIN, GPIO_OUT);
+    gpio_clear(LCD_RST_PIN);
+    ztimer_sleep(ZTIMER_MSEC, RESET_PULSE_MS);
     gpio_set(LCD_RST_PIN);
+    ztimer_sleep(ZTIMER_MSEC, RESET_WAIT_MS);
 #endif
 
     char line_buf[SHELL_DEFAULT_BUFSIZE];
