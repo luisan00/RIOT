@@ -166,11 +166,15 @@ void reset_handler_default(void)
 #ifdef MODULE_MPU_NOEXEC_RAM
     /* This marks the memory region from 0x20000000 to 0x3FFFFFFF as non
      * executable. This is the Cortex-M SRAM region used for on-chip RAM.
+     * The other attributes are the ones of the default memory map (normal,
+     * write-back, write-allocate, non-shareable): on the Cortex-M7, shareable
+     * memory is not cached and its exclusive accesses (C11 atomics) end in a
+     * bus fault on the STM32F7 and STM32H7.
      */
     mpu_configure(
         0,                                               /* Region 0 (lowest priority) */
         (uintptr_t)&_sram,                               /* RAM base address */
-        MPU_ATTR(1, AP_RW_RW, 0, 1, 0, 1, MPU_SIZE_512M) /* Allow read/write but no exec */
+        MPU_ATTR(1, AP_RW_RW, 1, 1, 1, 0, MPU_SIZE_512M) /* Allow read/write but no exec */
     );
 #endif
 
