@@ -1,0 +1,3 @@
+ifneq (,$(filter ztimer_msec ztimer_sec,$(USEMODULE)))
+  USEMODULE += ztimer_periph_lptimer
+endif
